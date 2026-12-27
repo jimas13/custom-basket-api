@@ -50,4 +50,8 @@ public class BasketEntity {
     public void clearItems() {
         items.clear();
     }
+
+    public void removeItem(BasketItemEntity item) {
+        items.remove(item);
+    }
 }

@@ -11,6 +11,9 @@ import com.jimas13.basket.infrastructure.persistence.entities.ProductEntity;
 
 import jakarta.persistence.EntityManager;
 
+import java.util.HashSet;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -38,53 +41,96 @@ public class JpaBasketRepository implements BasketRepository {
     @Override
     public Basket save(Basket basket) {
 
-        BasketEntity entity;
+        BasketEntity basketEntity;
 
         if (basket.getId() == null) {
-            entity = new BasketEntity();
-            entityManager.persist(entity);
+
+            // New basket
+            basketEntity = new BasketEntity();
+
+            entityManager.persist(basketEntity);
+
         } else {
-            entity = entityManager.find(
+
+            // Existing basket
+            basketEntity = entityManager.find(
                     BasketEntity.class,
                     basket.getId()
             );
 
-            if (entity == null) {
-                throw new IllegalArgumentException("Basket not found");
-            }
-
-            entity.clearItems();
-
-            // Delete existing orphaned items before inserting replacements.
-            entityManager.flush();
-        }
-
-        for (BasketItem item : basket.getItems()) {
-
-            ProductEntity productEntity = entityManager.find(
-                    ProductEntity.class,
-                    item.getProduct().getId()
-            );
-
-            if (productEntity == null) {
-                throw new IllegalArgumentException(
-                        "Product not found: " + item.getProduct().getId()
+            if (basketEntity == null) {
+                throw new IllegalStateException(
+                        "Basket entity not found: " + basket.getId()
                 );
             }
-
-            BasketItemEntity itemEntity = new BasketItemEntity(
-                    entity,
-                    productEntity,
-                    item.getQuantity(),
-                    item.getUnitPrice()
-            );
-
-            entity.addItem(itemEntity);
         }
+
+        // Synchronize the domain state with the persistence state.
+        synchronizeItems(basketEntity, basket);
 
         entityManager.flush();
 
-        return toDomain(entity);
+        return toDomain(basketEntity);
+    }
+
+    private void synchronizeItems(
+            BasketEntity basketEntity,
+            Basket basket) {
+
+        var existingItems = basketEntity.getItems();
+
+        // Index existing persistence items by product ID.
+        var existingByProductId = existingItems.stream()
+                .collect(Collectors.toMap(
+                        item -> item.getProduct().getId(),
+                        Function.identity()
+                ));
+
+        // Track the products that should remain in the basket.
+        var desiredProductIds = new HashSet<Long>();
+
+        for (var domainItem : basket.getItems()) {
+
+            var productId = domainItem.getProduct().getId();
+            desiredProductIds.add(productId);
+
+            var existingItem = existingByProductId.get(productId);
+
+            if (existingItem != null) {
+                // Existing item: update its quantity.
+                existingItem.setQuantity(domainItem.getQuantity());
+            } else {
+                // New item: resolve the persistence product.
+                var productEntity = entityManager.find(
+                        ProductEntity.class,
+                        productId
+                );
+
+                if (productEntity == null) {
+                    throw new IllegalStateException(
+                            "Product entity not found: " + productId
+                    );
+                }
+
+                var newItem = new BasketItemEntity(
+                        basketEntity,
+                        productEntity,
+                        domainItem.getQuantity(),
+                        domainItem.getUnitPrice()
+                );
+
+                basketEntity.addItem(newItem);
+            }
+        }
+
+        // Remove persistence items no longer present in the domain.
+        var itemsToRemove = existingItems.stream()
+                .filter(item ->
+                        !desiredProductIds.contains(item.getProduct().getId())
+                )
+                .toList();
+
+        itemsToRemove.forEach(basketEntity::removeItem);
     }
 
     private Basket toDomain(BasketEntity entity) {

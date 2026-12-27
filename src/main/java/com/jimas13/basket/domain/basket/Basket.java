@@ -5,6 +5,7 @@ import com.jimas13.basket.domain.product.Product;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Basket {
 
@@ -28,24 +29,23 @@ public class Basket {
 
     public void addProduct(Product product, int quantity) {
 
-        if (quantity <= 0) {
-            throw new IllegalArgumentException(
-                    "Quantity must be greater than zero");
-        }
+        Objects.requireNonNull(product, "Product cannot be null");
 
-        BasketItem existingItem = items.stream()
-                .filter(item -> item.getProduct().getId()
-                        .equals(product.getId()))
-                .findFirst()
-                .orElse(null);
+        var existingItem = items.stream()
+                .filter(item ->
+                        Objects.equals(
+                                item.getProduct().getId(),
+                                product.getId()
+                        )
+                )
+                .findFirst();
 
-        if (existingItem != null) {
-            existingItem.increaseQuantity(quantity);
+        if (existingItem.isPresent()) {
+            existingItem.get().increaseQuantity(quantity);
         } else {
             items.add(new BasketItem(product, quantity));
         }
     }
-
     public void removeProduct(Long productId) {
         items.removeIf(item ->
                 item.getProduct().getId().equals(productId));

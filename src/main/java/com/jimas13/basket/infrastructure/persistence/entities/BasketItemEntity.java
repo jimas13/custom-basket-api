@@ -67,4 +67,8 @@ public class BasketItemEntity {
     public BigDecimal getUnitPrice() {
         return unitPrice;
     }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
 }

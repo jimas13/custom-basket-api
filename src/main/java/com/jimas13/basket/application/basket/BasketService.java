@@ -1,5 +1,7 @@
 package com.jimas13.basket.application.basket;
 
+import com.jimas13.basket.application.exceptions.BasketNotFoundException;
+import com.jimas13.basket.application.exceptions.ProductNotFoundException;
 import com.jimas13.basket.application.ports.BasketRepository;
 import com.jimas13.basket.application.ports.ProductRepository;
 import com.jimas13.basket.application.ports.TransactionManager;
@@ -89,13 +91,13 @@ public class BasketService {
 
         return basketRepository.findById(basketId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Basket not found"));
+                        new BasketNotFoundException(basketId));
     }
 
     private Product findProduct(Long productId) {
 
         return productRepository.findById(productId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Product not found"));
+                        new ProductNotFoundException(productId));
     }
 }

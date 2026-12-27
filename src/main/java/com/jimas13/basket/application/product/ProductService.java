@@ -1,5 +1,6 @@
 package com.jimas13.basket.application.product;
 
+import com.jimas13.basket.application.exceptions.ProductNotFoundException;
 import com.jimas13.basket.application.ports.ProductRepository;
 import com.jimas13.basket.application.ports.TransactionManager;
 
@@ -8,8 +9,8 @@ import com.jimas13.basket.domain.product.Product;
 import java.math.BigDecimal;
 import java.util.List;
 
-public class ProductService {
 
+public class ProductService {
     private final ProductRepository productRepository;
     private final TransactionManager transactionManager;
 
@@ -44,7 +45,7 @@ public class ProductService {
         return transactionManager.execute(() ->
                 productRepository.findById(productId)
                         .orElseThrow(() ->
-                                new IllegalArgumentException("Product not found"))
+                                new ProductNotFoundException(productId))
         );
     }
 

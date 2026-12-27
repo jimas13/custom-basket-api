@@ -1,6 +1,7 @@
 package com.jimas13.basket;
 
 import com.jimas13.basket.application.basket.BasketService;
+import com.jimas13.basket.application.exceptions.BasketNotFoundException;
 import com.jimas13.basket.application.ports.*;
 import com.jimas13.basket.domain.basket.Basket;
 import com.jimas13.basket.domain.product.Product;
@@ -90,7 +91,7 @@ class BasketServiceTests {
                 .thenReturn(Optional.empty());
 
         assertThrows(
-                IllegalArgumentException.class,
+                BasketNotFoundException.class,
                 () -> basketService.addProduct(1L, 10L, 2)
         );
 

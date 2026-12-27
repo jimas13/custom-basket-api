@@ -1,15 +1,35 @@
 package com.jimas13.basket.domain.product;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 public class Product {
 
     private final Long id;
-    private String name;
-    private String description;
-    private BigDecimal price;
+    private final String name;
+    private final String description;
+    private final BigDecimal price;
 
-    public Product(Long id, String name, String description, BigDecimal price) {
+    public Product(
+            Long id,
+            String name,
+            String description,
+            BigDecimal price) {
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Product name cannot be empty"
+            );
+        }
+
+        Objects.requireNonNull(price, "Product price cannot be null");
+
+        if (price.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "Product price cannot be negative"
+            );
+        }
+
         this.id = id;
         this.name = name;
         this.description = description;

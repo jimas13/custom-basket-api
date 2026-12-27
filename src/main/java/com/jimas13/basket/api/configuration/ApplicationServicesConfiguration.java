@@ -1,6 +1,7 @@
 package com.jimas13.basket.api.configuration;
 
 import com.jimas13.basket.api.mappers.BasketResponseMapper;
+import com.jimas13.basket.api.mappers.ProductResponseMapper;
 import com.jimas13.basket.application.basket.BasketService;
 import com.jimas13.basket.application.ports.BasketRepository;
 import com.jimas13.basket.application.ports.ProductRepository;
@@ -38,5 +39,10 @@ public class ApplicationServicesConfiguration {
                 productRepository,
                 transactionManager
         );
+    }
+    @Bean
+
+    public ProductResponseMapper productResponseMapper() {
+        return new ProductResponseMapper();
     }
 }
