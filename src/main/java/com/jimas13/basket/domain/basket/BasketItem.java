@@ -9,10 +9,23 @@ public class BasketItem {
     private int quantity;
     private final BigDecimal unitPrice;
 
-    public BasketItem(Product product, int quantity) {
+    public BasketItem(
+            Product product,
+            int quantity,
+            BigDecimal unitPrice) {
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero");
+        }
+
         this.product = product;
         this.quantity = quantity;
-        this.unitPrice = product.getPrice();
+        this.unitPrice = unitPrice;
+    }
+
+    public BasketItem(Product product, int quantity) {
+        this(product, quantity, product.getPrice());
     }
 
     public Product getProduct() {

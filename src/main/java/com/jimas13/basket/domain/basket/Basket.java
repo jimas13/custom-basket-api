@@ -14,7 +14,10 @@ public class Basket {
     public Basket(Long id) {
         this.id = id;
     }
-
+    public Basket(Long id, List<BasketItem> items) {
+        this.id = id;
+        this.items.addAll(items);
+    }
     public Long getId() {
         return id;
     }
