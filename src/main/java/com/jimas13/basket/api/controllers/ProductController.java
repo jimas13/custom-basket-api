@@ -66,6 +66,10 @@ public class ProductController {
     }
 
     @GetMapping
+    @Operation(
+            summary = "Get all products",
+            description = "Retrieves a list of all products"
+    )
     public ResponseEntity<List<ProductResponse>> getProducts() {
 
         var products = productService.getProducts()

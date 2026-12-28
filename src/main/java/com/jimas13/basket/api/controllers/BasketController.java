@@ -5,6 +5,8 @@ import com.jimas13.basket.api.dto.requests.UpdateBasketItemQuantityRequest;
 import com.jimas13.basket.api.dto.responses.BasketResponse;
 import com.jimas13.basket.api.mappers.BasketResponseMapper;
 import com.jimas13.basket.application.basket.BasketService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 
@@ -14,6 +16,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/baskets")
+@Tag(
+     name = "Baskets",
+        description = "Operations for managing baskets"
+)
 public class BasketController {
 
     private final BasketService basketService;
@@ -28,6 +34,10 @@ public class BasketController {
     }
 
     @PostMapping
+    @Operation(
+            summary = "Create a basket",
+            description = "Creates a new basket in the database"
+    )
     public ResponseEntity<BasketResponse> createBasket() {
 
         var basket = basketService.createBasket();
@@ -38,6 +48,10 @@ public class BasketController {
     }
 
     @GetMapping("/{basketId}")
+    @Operation(
+            summary = "Get a basket",
+            description = "Retrieves a basket using its identifier"
+    )
     public ResponseEntity<BasketResponse> getBasket(
             @PathVariable Long basketId) {
 
@@ -47,6 +61,10 @@ public class BasketController {
     }
 
     @PostMapping("/{basketId}/items")
+    @Operation(
+            summary = "Add a product to a basket",
+            description = "Add a product to a basket using its identifier"
+    )
     public ResponseEntity<BasketResponse> addProduct(
             @PathVariable Long basketId,
             @Valid @RequestBody AddProductToBasketRequest request) {
@@ -61,6 +79,10 @@ public class BasketController {
     }
 
     @PutMapping("/{basketId}/items/{productId}")
+    @Operation(
+            summary = "Update quantity of item in basket",
+            description = "Updates the quantity of an item based on an identifier from a basket"
+    )
     public ResponseEntity<BasketResponse> updateQuantity(
             @PathVariable Long basketId,
             @PathVariable Long productId,
@@ -76,6 +98,10 @@ public class BasketController {
     }
 
     @DeleteMapping("/{basketId}/items/{productId}")
+    @Operation(
+            summary = "Delete an item from a basket",
+            description = "Removes an item from a basket based on an identifier"
+    )
     public ResponseEntity<BasketResponse> removeProduct(
             @PathVariable Long basketId,
             @PathVariable Long productId) {
